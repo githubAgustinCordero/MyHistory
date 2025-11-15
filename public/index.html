@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biografía Colaborativa - Red Social de Historias</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 2px solid #e0e6ed;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 300px;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa0ac;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-menu:hover {
+            background: #e9ecef;
+        }
+
+        /* Auth Screen */
+        .auth-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .auth-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .switch-auth {
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .switch-auth a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-auth a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main App Layout */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            height: fit-content;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .friend-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 25px;
+            border-bottom: 1px solid #e9ecef;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-header h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .content-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content-body {
+            padding: 25px;
+        }
+
+        .post-composer {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .post-composer:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .post-composer textarea {
+            width: 100%;
+            min-height: 120px;
+            border: none;
+            background: transparent;
+            resize: vertical;
+            font-size: 16px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .post-composer textarea::placeholder {
+            color: #9aa0ac;
+        }
+
+        .post-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .post-meta input[type="text"] {
+            grid-column: 1 / -1;
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .post-meta input[type="date"] {
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .post-meta select {
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .post-meta .btn {
+            grid-column: 1 / -1;
+            justify-self: end;
+            width: auto;
+        }
+
+        /* Responsive adjustments for post composer */
+        @media (max-width: 768px) {
+            .post-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timeline-post {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-post:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .post-header {
+            padding: 20px 25px 15px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .post-author-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .post-author-info h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .post-author-info p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .post-content {
+            padding: 0 25px 20px;
+        }
+
+        .post-content h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .post-content p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .post-event-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .event-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .event-details span {
+            display: block;
+            font-size: 14px;
+        }
+
+        .event-date {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .event-type {
+            color: #667eea;
+            text-transform: capitalize;
+        }
+
+        .widgets {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .widget {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .widget h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 30px;
+            margin-bottom: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .search-box input {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .widgets {
+                order: -1;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Profile Image Upload Styles */
+        .profile-upload-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .profile-upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-upload-btn i {
+            font-size: 16px;
+        }
+
+        #profileImageInput {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .current-profile-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            margin-bottom: 10px;
+        }
+
+        .upload-status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .upload-status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="auth-screen">
+        <div class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Cargando Biografía Colaborativa...</p>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-screen hidden">
+        <div class="auth-container">
+            <div class="auth-title">📖 Biografía Colaborativa</div>
+            <div class="auth-subtitle">Comparte y construye historias juntos</div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email o Username</label>
+                    <input type="text" id="loginEmail" required placeholder="tu@email.com" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label for="registerFullName">Nombre Completo</label>
+                    <input type="text" id="registerFullName" required placeholder="Juan Pérez" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input type="text" id="registerUsername" required placeholder="juanperez" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required placeholder="juan@email.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" required placeholder="••••••••" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="registerBio">Bio (opcional)</label>
+                    <input type="text" id="registerBio" placeholder="Cuéntanos sobre ti..." autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="registerBirthDate">Fecha de Nacimiento (opcional)</label>
+                    <input type="date" id="registerBirthDate" autocomplete="bday">
+                </div>
+                <div class="form-group">
+                    <label for="registerLocation">Ubicación (opcional)</label>
+                    <input type="text" id="registerLocation" placeholder="Ciudad, País" autocomplete="country">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Registrarse
+                </button>
+            </form>
+
+            <div class="switch-auth">
+                <span id="switchToRegister">
+                    ¿No tienes cuenta? <a href="#" onclick="showRegisterForm()">Regístrate aquí</a>
+                </span>
+                <span id="switchToLogin" class="hidden">
+                    ¿Ya tienes cuenta? <a href="#" onclick="showLoginForm()">Inicia sesión aquí</a>
+                </span>
+            </div>
+
+            <div id="authError" class="error-message hidden"></div>
+            <div id="authSuccess" class="success-message hidden"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fas fa-book-open"></i> Biografía Colaborativa
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="userSearch" placeholder="Buscar amigos...">
+                <div id="searchResults" class="hidden"></div>
+            </div>
+            <div class="nav-actions">
+                <div class="user-menu" onclick="logout()">
+                    <span id="currentUserName">Usuario</span>
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-user"></i> Mi Perfil</h3>
+                    <div class="user-profile">
+                        <img id="currentUserAvatar" src="" alt="Avatar" class="current-profile-image" style="display: none;">
+                        <div id="defaultAvatar" class="friend-avatar" style="width: 80px; height: 80px; margin: 0 auto 15px;">
+                            <span id="userInitial">U</span>
+                        </div>
+                        <div class="profile-upload-container">
+                            <button class="profile-upload-btn">
+                                <i class="fas fa-camera"></i> Cambiar Foto
+                                <input type="file" id="profileImageInput" accept="image/*">
+                            </button>
+                        </div>
+                        <div id="uploadStatus" class="hidden" style="margin-top: 10px; font-size: 12px;"></div>
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-users"></i> Mis Amigos</h3>
+                    <div id="friendsList"></div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <div class="content-header">
+                    <h2 id="timelineTitle">Mi Biografía</h2>
+                    <p id="timelineSubtitle">Tu historia colaborativa</p>
+                </div>
+                <div class="content-body">
+                    <!-- Post Composer -->
+                    <div class="post-composer">
+                        <textarea id="postContent" placeholder="Escribe un recuerdo, historia o evento importante..."></textarea>
+                        <div class="post-meta">
+                            <input type="text" id="postTitle" placeholder="Título del evento">
+                            <input type="date" id="postEventDate">
+                            <select id="postEventType">
+                                <option value="memory">Recuerdo</option>
+                                <option value="achievement">Logro</option>
+                                <option value="milestone">Hito</option>
+                                <option value="celebration">Celebración</option>
+                                <option value="challenge">Desafío</option>
+                                <option value="other">Otro</option>
+                            </select>
+                            <select id="postMood">
+                                <option value="happy">😊 Feliz</option>
+                                <option value="excited">🎉 Emocionado</option>
+                                <option value="grateful">🙏 Agradecido</option>
+                                <option value="proud">💪 Orgulloso</option>
+                                <option value="reflective">🤔 Reflexivo</option>
+                                <option value="nostalgic">😌 Nostálgico</option>
+                                <option value="neutral">😐 Neutral</option>
+                            </select>
+                            <button onclick="createPost()" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Publicar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div id="timeline"></div>
+                </div>
+            </main>
+
+            <!-- Widgets -->
+            <aside class="widgets">
+                <div class="widget">
+                    <h3><i class="fas fa-chart-bar"></i> Estadísticas</h3>
+                    <div class="stats-grid" id="statsGrid"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentUser = null;
+        let currentTimelineUserId = null;
+        let authToken = localStorage.getItem('authToken');
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (authToken) {
+                try {
+                    const response = await fetch('/api/verify-token', {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        currentUser = data.user;
+                        currentTimelineUserId = currentUser.id;
+                        showMainApp();
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error verificando token:', error);
+                }
+
+                // Token inválido
+                localStorage.removeItem('authToken');
+                authToken = null;
+            }
+
+            showAuthScreen();
+        });
+
+        // Funciones de UI
+        function showLoadingScreen() {
+            document.getElementById('loadingScreen').classList.remove('hidden');
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+
+        function showAuthScreen() {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Inicializar datos del usuario
+            document.getElementById('currentUserName').textContent = currentUser.full_name;
+            loadUserData();
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('switchToRegister').classList.add('hidden');
+            document.getElementById('switchToLogin').classList.remove('hidden');
+        }
+
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('switchToRegister').classList.remove('hidden');
+            document.getElementById('switchToLogin').classList.add('hidden');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('authError');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('authSuccess');
+            successDiv.textContent = message;
+            successDiv.classList.remove('hidden');
+            setTimeout(() => successDiv.classList.add('hidden'), 3000);
+        }
+
+        // Autenticación
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const emailOrUsername = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ emailOrUsername, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    localStorage.setItem('authToken', authToken);
+                    currentUser = data.user;
+                    currentTimelineUserId = currentUser.id;
+                    loadUserProfile();
+                    showMainApp();
+                } else {
+                    showError(data.error || 'Error al iniciar sesión');
+                }
+            } catch (error) {
+                showError('Error de conexión. Inténtalo de nuevo.');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userData = {
+                full_name: document.getElementById('registerFullName').value,
+                username: document.getElementById('registerUsername').value,
+                email: document.getElementById('registerEmail').value,
+                password: document.getElementById('registerPassword').value,
+                bio: document.getElementById('registerBio').value,
+                birth_date: document.getElementById('registerBirthDate').value,
+                location: document.getElementById('registerLocation').value
+            };
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess('¡Registro exitoso! Puedes iniciar sesión ahora.');
+                    showLoginForm();
+                } else {
+                    showError(data.error || 'Error al registrarse');
+                }
+            } catch (error) {
+                showError('Error de conexión. Inténtalo de nuevo.');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            authToken = null;
+            currentUser = null;
+            currentTimelineUserId = null;
+            showAuthScreen();
+        }
+
+        // Cargar datos del usuario
+        async function loadUserData() {
+            await Promise.all([
+                loadFriends(),
+                loadTimeline(currentTimelineUserId),
+                loadStats()
+            ]);
+        }
+
+        // Amigos
+        async function loadFriends() {
+            try {
+                const response = await fetch('/api/friends', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const friends = await response.json();
+                    displayFriends(friends);
+                }
+            } catch (error) {
+                console.error('Error cargando amigos:', error);
+            }
+        }
+
+        function displayFriends(friends) {
+            const friendsList = document.getElementById('friendsList');
+            friendsList.innerHTML = '';
+
+            if (friends.length === 0) {
+                friendsList.innerHTML = '<p>No tienes amigos todavía. ¡Busca y conecta con otros usuarios!</p>';
+                return;
+            }
+
+            friends.forEach(friend => {
+                const friendDiv = document.createElement('div');
+                friendDiv.className = 'friend-item';
+                friendDiv.onclick = () => loadTimeline(friend.id, friend.full_name);
+                
+                friendDiv.innerHTML = `
+                    <div class="friend-avatar">
+                        ${friend.full_name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <strong>${friend.full_name}</strong>
+                        <small style="display: block; color: #666;">@${friend.username}</small>
+                    </div>
+                `;
+                
+                friendsList.appendChild(friendDiv);
+            });
+        }
+
+        // Timeline
+        async function loadTimeline(userId, userName = null) {
+            currentTimelineUserId = userId;
+            
+            // Actualizar header
+            const isOwnTimeline = userId === currentUser.id;
+            document.getElementById('timelineTitle').textContent = 
+                isOwnTimeline ? 'Mi Biografía' : `Biografía de ${userName || 'Usuario'}`;
+            document.getElementById('timelineSubtitle').textContent = 
+                isOwnTimeline ? 'Tu historia colaborativa' : 'Historia colaborativa';
+
+            try {
+                const response = await fetch(`/api/timeline/${userId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const timeline = await response.json();
+                    displayTimeline(timeline);
+                }
+            } catch (error) {
+                console.error('Error cargando timeline:', error);
+            }
+        }
+
+        function displayTimeline(posts) {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            if (posts.length === 0) {
+                timeline.innerHTML = '<p class="loading">No hay publicaciones todavía. ¡Comienza escribiendo la primera historia!</p>';
+                return;
+            }
+
+            posts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'timeline-post';
+                
+                const eventDate = post.event_date ? new Date(post.event_date).toLocaleDateString('es-ES', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }) : 'Sin fecha específica';
+
+                const moodEmoji = {
+                    happy: '😊',
+                    excited: '🎉',
+                    grateful: '🙏',
+                    proud: '💪',
+                    reflective: '🤔',
+                    nostalgic: '😌',
+                    neutral: '😐'
+                };
+
+                postDiv.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author">
+                            <div class="post-author-avatar">
+                                ${post.author_name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="post-author-info">
+                                <h4>${post.author_name}</h4>
+                                <p>${new Date(post.created_at).toLocaleDateString('es-ES')}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h3>${post.title}</h3>
+                        <p>${post.content}</p>
+                        ${post.event_date ? `
+                            <div class="post-event-info">
+                                <div class="event-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="event-details">
+                                    <span class="event-date">${eventDate}</span>
+                                    <span class="event-type">${post.event_type}</span>
+                                    <span>${moodEmoji[post.mood] || '😐'} ${post.mood}</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                timeline.appendChild(postDiv);
+            });
+        }
+
+        // Crear post
+        async function createPost() {
+            const title = document.getElementById('postTitle').value;
+            const content = document.getElementById('postContent').value;
+            const eventDate = document.getElementById('postEventDate').value;
+            const eventType = document.getElementById('postEventType').value;
+            const mood = document.getElementById('postMood').value;
+
+            if (!title || !content) {
+                alert('Por favor completa el título y contenido del post.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/timeline/${currentTimelineUserId}/posts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        content,
+                        event_date: eventDate,
+                        event_type: eventType,
+                        mood,
+                        privacy_level: 'friends'
+                    })
+                });
+
+                if (response.ok) {
+                    // Limpiar formulario
+                    document.getElementById('postTitle').value = '';
+                    document.getElementById('postContent').value = '';
+                    document.getElementById('postEventDate').value = '';
+                    
+                    // Recargar timeline
+                    loadTimeline(currentTimelineUserId);
+                } else {
+                    const data = await response.json();
+                    alert('Error creando post: ' + (data.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                alert('Error de conexión al crear post.');
+            }
+        }
+
+        // Estadísticas
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    displayStats(stats);
+                }
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+            }
+        }
+
+        function displayStats(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-item">
+                    <span class="stat-number">${stats.totalUsers || 0}</span>
+                    <div class="stat-label">Usuarios</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${stats.totalPosts || 0}</span>
+                    <div class="stat-label">Historias</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${stats.totalFriendships || 0}</span>
+                    <div class="stat-label">Amistades</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">${stats.postsLastWeek || 0}</span>
+                    <div class="stat-label">Esta semana</div>
+                </div>
+            `;
+        }
+
+        // Búsqueda de usuarios
+        document.getElementById('userSearch').addEventListener('input', async (e) => {
+            const query = e.target.value.trim();
+            
+            if (query.length < 2) {
+                document.getElementById('searchResults').classList.add('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/search-users?q=${encodeURIComponent(query)}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const users = await response.json();
+                    displaySearchResults(users);
+                }
+            } catch (error) {
+                console.error('Error buscando usuarios:', error);
+            }
+        });
+
+        function displaySearchResults(users) {
+            // Esta funcionalidad se implementará en una futura versión
+            console.log('Usuarios encontrados:', users);
+        }
+
+        // Profile Image Upload
+        document.getElementById('profileImageInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validar tipo de archivo
+            if (!file.type.startsWith('image/')) {
+                showUploadStatus('Solo se permiten archivos de imagen.', 'error');
+                return;
+            }
+
+            // Validar tamaño (5MB máximo)
+            if (file.size > 5 * 1024 * 1024) {
+                showUploadStatus('La imagen debe ser menor a 5MB.', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('profileImage', file);
+
+            try {
+                showUploadStatus('Subiendo imagen...', 'info');
+                
+                const response = await fetch('/api/upload-profile-picture', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showUploadStatus('Imagen subida exitosamente!', 'success');
+                    
+                    // Actualizar la imagen de perfil en la UI
+                    updateProfileImage(data.imageUrl);
+                    
+                    // Limpiar el input
+                    e.target.value = '';
+                    
+                    // Ocultar mensaje después de 3 segundos
+                    setTimeout(() => {
+                        document.getElementById('uploadStatus').classList.add('hidden');
+                    }, 3000);
+                } else {
+                    const error = await response.json();
+                    showUploadStatus('Error: ' + (error.error || 'Error desconocido'), 'error');
+                }
+            } catch (error) {
+                showUploadStatus('Error de conexión al subir imagen.', 'error');
+                console.error('Upload error:', error);
+            }
+        });
+
+        function showUploadStatus(message, type) {
+            const statusDiv = document.getElementById('uploadStatus');
+            statusDiv.textContent = message;
+            statusDiv.className = `upload-status ${type}`;
+            statusDiv.classList.remove('hidden');
+        }
+
+        function updateProfileImage(imageUrl) {
+            const currentAvatar = document.getElementById('currentUserAvatar');
+            const defaultAvatar = document.getElementById('defaultAvatar');
+            
+            if (imageUrl) {
+                currentAvatar.src = imageUrl;
+                currentAvatar.style.display = 'block';
+                defaultAvatar.style.display = 'none';
+            } else {
+                currentAvatar.style.display = 'none';
+                defaultAvatar.style.display = 'block';
+            }
+        }
+
+        // Cargar imagen de perfil al iniciar sesión
+        function loadUserProfile() {
+            if (currentUser && currentUser.profile_image) {
+                updateProfileImage(currentUser.profile_image);
+            } else {
+                updateProfileImage(null);
+            }
+            
+            // Actualizar inicial del usuario
+            document.getElementById('userInitial').textContent = (currentUser.full_name || currentUser.name || 'U').charAt(0).toUpperCase();
+        }
+    </script>
+</body>
+</html>
